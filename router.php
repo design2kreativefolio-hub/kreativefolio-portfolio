@@ -6,6 +6,12 @@
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $file = __DIR__ . $path;
 
+// Same protections as .htaccess: never serve hidden files or internal API folders.
+if (preg_match('#(^|/)\.(?!well-known(/|$))#', $path) || preg_match('#^/api/(config|sql|helpers|controllers|models|services|routes|data)(/|$)#', $path)) {
+    http_response_code(403);
+    exit('Forbidden');
+}
+
 if ($path !== '/' && is_file($file)) {
     return false;
 }

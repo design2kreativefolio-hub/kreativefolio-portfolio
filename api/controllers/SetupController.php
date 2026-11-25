@@ -13,7 +13,8 @@ class SetupController
         $createdAdmin = false;
         $count = (int) $pdo->query('SELECT COUNT(*) FROM admins')->fetchColumn();
         $email = 'admin@kreativefolio.com';
-        $password = 'admin123';
+        // Random one-time password, shown once in this response (never a guessable default).
+        $password = rtrim(strtr(base64_encode(random_bytes(12)), '+/', '-_'), '=');
 
         if ($count === 0) {
             $hash = password_hash($password, PASSWORD_DEFAULT);
@@ -23,6 +24,11 @@ class SetupController
         }
 
         $forcePortfolio = isset($_GET['force_portfolio']) && $_GET['force_portfolio'] !== '0';
+        if ($forcePortfolio) {
+            // Re-seeding deletes every portfolio item, so it must never be public.
+            require_once __DIR__ . '/../helpers/auth.php';
+            require_admin();
+        }
         $seededPortfolio = $this->seedPortfolio($pdo, $forcePortfolio);
 
         json_response([

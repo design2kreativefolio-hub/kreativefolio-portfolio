@@ -26,13 +26,23 @@ if ($path === '//') {
 
 // Serve uploaded files directly when rewrite misses
 if (str_starts_with($path, '/uploads/')) {
-    $file = __DIR__ . $path;
-    if (is_file($file)) {
+    // Resolve symlinks and ".." first, then make sure the file really lives inside api/uploads.
+    $root = realpath(__DIR__ . '/uploads');
+    $file = realpath(__DIR__ . rawurldecode($path));
+    $allowed = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'mp4', 'webm', 'mov'];
+    if (
+        $root !== false && $file !== false
+        && str_starts_with($file, $root . DIRECTORY_SEPARATOR)
+        && is_file($file)
+        && in_array(strtolower(pathinfo($file, PATHINFO_EXTENSION)), $allowed, true)
+    ) {
         $mime = mime_content_type($file) ?: 'application/octet-stream';
         header('Content-Type: ' . $mime);
+        header('X-Content-Type-Options: nosniff');
         readfile($file);
         exit;
     }
+    json_error('Not found', 404);
 }
 
 $routes = require __DIR__ . '/routes/api.php';
@@ -55,5 +65,7 @@ try {
     $controller = new $controllerName();
     $controller->$action();
 } catch (Throwable $e) {
-    json_error($e->getMessage() ?: 'Server error', 500);
+    error_log('API error: ' . $e->getMessage());
+    // Details only on the local dev server; never leak internals in production.
+    json_error(getenv('KF_LOCAL') ? ($e->getMessage() ?: 'Server error') : 'Server error', 500);
 }
