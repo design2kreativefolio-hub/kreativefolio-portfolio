@@ -1,0 +1,25 @@
+# Secrets / live credentials
+api/config/database.php
+api/config/.env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local databases and generated data
+api/data/*.sqlite
+api/data/.use-sqlite
+api/data/case_studies.json
+
+# User-uploaded media (lives on the server, large)
+uploads/
+api/uploads/
+
+# Misc
+.well-known/acme-challenge/
+*.log
+.DS_Store
+Thumbs.db
+node_modules/
+.claude/
