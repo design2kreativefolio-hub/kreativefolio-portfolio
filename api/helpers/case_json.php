@@ -12,7 +12,11 @@ function case_database(): ?PDO
         ensure_case_studies($pdo);
         return $pdo;
     } catch (Throwable $e) {
-        return null;
+        // The JSON file store is a local-dev fallback only; in production surface the real problem.
+        if (getenv('KF_LOCAL') === '1') {
+            return null;
+        }
+        throw $e;
     }
 }
 

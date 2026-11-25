@@ -23,3 +23,7 @@ api/uploads/
 Thumbs.db
 node_modules/
 .claude/
+
+# Local data exports
+case_studies_export.sql
+deploy-update.zip

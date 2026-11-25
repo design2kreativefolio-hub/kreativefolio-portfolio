@@ -46,6 +46,7 @@ function db(): PDO
             return $pdo;
         } catch (Throwable $e) {
             $message = $e->getMessage();
+            error_log('MySQL connection/setup failed (' . $tryHost . '): ' . $message);
             if (stripos($message, 'Unknown database') !== false) {
                 try {
                     $rootDsn = sprintf(
@@ -68,8 +69,10 @@ function db(): PDO
         }
     }
 
+    // SQLite is for local development only (serve.bat sets KF_LOCAL=1). On the live server a failed
+    // MySQL connection must be an error, never a silent switch to an empty database with default logins.
     if (!$forceLocal && !is_file($sqliteFlag)) {
-        @file_put_contents($sqliteFlag, '1');
+        throw new RuntimeException('Database connection failed. Check api/config/database.php and the server error log.');
     }
     $file = $dir . '/app.sqlite';
     $pdo = new PDO('sqlite:' . $file, null, null, [
