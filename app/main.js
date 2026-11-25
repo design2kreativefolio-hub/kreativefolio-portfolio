@@ -2,8 +2,8 @@ import { renderHome, renderItem, renderNotFound } from './public.js?v=40';
 import { renderCases, renderCase } from './cases.js?v=41';
 import { renderAdmin, renderLogin } from './admin.js?v=39';
 import { renderAdminCases } from './admin-cases.js?v=41';
-import { renderAdminUsers } from './admin-users.js?v=38';
-import { renderAdminSettings } from './admin-settings.js?v=36';
+import { renderAdminUsers } from './admin-users.js?v=39';
+import { renderAdminSettings } from './admin-settings.js?v=37';
 import { absUrl, pagePath, siteRoot } from './util.js?v=36';
 
 const app = document.querySelector('#app');

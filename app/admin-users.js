@@ -40,10 +40,10 @@ function modalHtml(form, saving, error) {
           <section class="kg-ed-card">
             <header>
               <h3>Password</h3>
-              <p>${form.id ? 'Leave blank to keep the current password.' : 'At least 6 characters.'}</p>
+              <p>${form.id ? 'Leave blank to keep the current password.' : 'At least 10 characters.'}</p>
             </header>
             <label>${form.id ? 'New password' : 'Password *'}
-              <input name="password" type="password" minlength="6" autocomplete="new-password" ${form.id ? '' : 'required'} placeholder="At least 6 characters">
+              <input name="password" type="password" minlength="10" autocomplete="new-password" ${form.id ? '' : 'required'} placeholder="At least 10 characters">
             </label>
           </section>
         </aside>

@@ -38,7 +38,7 @@ export async function renderAdminSettings(root, navigate) {
         <section class="kg-admin-panel">
           <div class="kg-admin-panel__head">
             <h2>Change password</h2>
-            <p>Use at least 6 characters. Your other signed-in sessions will be logged out.</p>
+            <p>Use at least 10 characters. Your other signed-in sessions will be logged out.</p>
           </div>
           <form data-password>
             <div class="kg-admin-grid">
@@ -46,10 +46,10 @@ export async function renderAdminSettings(root, navigate) {
                 <input name="current_password" type="password" required autocomplete="current-password">
               </label>
               <label>New password
-                <input name="new_password" type="password" minlength="6" required autocomplete="new-password">
+                <input name="new_password" type="password" minlength="10" required autocomplete="new-password">
               </label>
               <label>Confirm new password
-                <input name="confirm_password" type="password" minlength="6" required autocomplete="new-password">
+                <input name="confirm_password" type="password" minlength="10" required autocomplete="new-password">
               </label>
             </div>
             ${state.passErr ? `<p class="kg-admin-error">${esc(state.passErr)}</p>` : ''}

@@ -12,6 +12,10 @@ class SetupController
 
         $createdAdmin = false;
         $count = (int) $pdo->query('SELECT COUNT(*) FROM admins')->fetchColumn();
+        if ($count > 0) {
+            // Setup is a one-time install step. Once an admin exists this endpoint does nothing.
+            json_error('Setup already completed', 403);
+        }
         $email = 'admin@kreativefolio.com';
         // Random one-time password, shown once in this response (never a guessable default).
         $password = rtrim(strtr(base64_encode(random_bytes(12)), '+/', '-_'), '=');
@@ -23,13 +27,7 @@ class SetupController
             $createdAdmin = true;
         }
 
-        $forcePortfolio = isset($_GET['force_portfolio']) && $_GET['force_portfolio'] !== '0';
-        if ($forcePortfolio) {
-            // Re-seeding deletes every portfolio item, so it must never be public.
-            require_once __DIR__ . '/../helpers/auth.php';
-            require_admin();
-        }
-        $seededPortfolio = $this->seedPortfolio($pdo, $forcePortfolio);
+        $seededPortfolio = $this->seedPortfolio($pdo, false);
 
         json_response([
             'status' => $createdAdmin ? 'created' : 'ready',

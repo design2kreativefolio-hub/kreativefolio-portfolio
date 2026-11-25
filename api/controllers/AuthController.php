@@ -14,6 +14,12 @@ class AuthController
             json_error('Email and password are required');
         }
 
+        $wait = login_lockout_seconds($email);
+        if ($wait > 0) {
+            header('Retry-After: ' . $wait);
+            json_error('Too many failed attempts. Try again in ' . (int) ceil($wait / 60) . ' minute(s).', 429);
+        }
+
         try {
             $stmt = db()->prepare('SELECT * FROM admins WHERE email = ? LIMIT 1');
             $stmt->execute([$email]);
@@ -26,15 +32,20 @@ class AuthController
         }
 
         if (!$admin || !password_verify($password, $admin['password_hash'])) {
+            login_record_failure($email);
             json_error('Invalid credentials', 401);
         }
+        login_clear_failures($email);
 
         try {
+            // Drop expired sessions on every login so the table never grows unbounded.
+            db()->prepare('DELETE FROM admin_tokens WHERE expires_at < ?')->execute([date('Y-m-d H:i:s')]);
+
             $token = bin2hex(random_bytes(32));
-            $expires = date('Y-m-d H:i:s', time() + 60 * 60 * 24 * 7);
+            $expires = date('Y-m-d H:i:s', time() + SESSION_SECONDS);
 
             $ins = db()->prepare('INSERT INTO admin_tokens (admin_id, token, expires_at) VALUES (?, ?, ?)');
-            $ins->execute([(int) $admin['id'], $token, $expires]);
+            $ins->execute([(int) $admin['id'], token_hash($token), $expires]);
         } catch (Throwable $e) {
             json_error('Could not create login session. Check MySQL is running.', 500);
         }
@@ -56,7 +67,7 @@ class AuthController
     {
         $token = bearer_token();
         if ($token) {
-            db()->prepare('DELETE FROM admin_tokens WHERE token = ?')->execute([$token]);
+            db()->prepare('DELETE FROM admin_tokens WHERE token = ?')->execute([token_hash($token)]);
         }
         json_response(['message' => 'Logged out']);
     }
@@ -87,8 +98,8 @@ class AuthController
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             json_error('Enter a valid email address');
         }
-        if (strlen($password) < 6) {
-            json_error('Password must be at least 6 characters');
+        if (strlen($password) < MIN_PASSWORD_LENGTH) {
+            json_error('Password must be at least ' . MIN_PASSWORD_LENGTH . ' characters');
         }
 
         $exists = db()->prepare('SELECT id FROM admins WHERE email = ? LIMIT 1');
@@ -153,8 +164,8 @@ class AuthController
         // Optional password reset by another admin (or self without current check when new_password set alone via update)
         $newPassword = (string) ($body['new_password'] ?? '');
         if ($newPassword !== '') {
-            if (strlen($newPassword) < 6) {
-                json_error('Password must be at least 6 characters');
+            if (strlen($newPassword) < MIN_PASSWORD_LENGTH) {
+                json_error('Password must be at least ' . MIN_PASSWORD_LENGTH . ' characters');
             }
             $hash = password_hash($newPassword, PASSWORD_DEFAULT);
             db()->prepare('UPDATE admins SET password_hash = ? WHERE id = ?')->execute([$hash, $id]);
@@ -183,8 +194,8 @@ class AuthController
         if ($currentPassword === '' || $newPassword === '') {
             json_error('Current password and new password are required');
         }
-        if (strlen($newPassword) < 6) {
-            json_error('New password must be at least 6 characters');
+        if (strlen($newPassword) < MIN_PASSWORD_LENGTH) {
+            json_error('New password must be at least ' . MIN_PASSWORD_LENGTH . ' characters');
         }
 
         $stmt = db()->prepare('SELECT * FROM admins WHERE id = ? LIMIT 1');
@@ -202,7 +213,7 @@ class AuthController
         $token = bearer_token();
         if ($token) {
             db()->prepare('DELETE FROM admin_tokens WHERE admin_id = ? AND token <> ?')
-                ->execute([(int) $admin['id'], $token]);
+                ->execute([(int) $admin['id'], token_hash($token)]);
         }
 
         json_response(['message' => 'Password updated']);
