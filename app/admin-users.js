@@ -1,5 +1,5 @@
 import { api, clearSession, getAdmin } from './api.js?v=36';
-import { confirmDialog, confirmExit, formSignature, shellHtml } from './admin.js?v=39';
+import { confirmDialog, confirmExit, formSignature, shellHtml } from './admin.js?v=40';
 import { esc } from './util.js?v=36';
 
 const emptyForm = () => ({ id: null, name: '', email: '', password: '' });

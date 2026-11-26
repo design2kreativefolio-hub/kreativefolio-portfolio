@@ -1,5 +1,5 @@
 import { api, clearSession, getAdmin, getToken, setSession } from './api.js?v=36';
-import { confirmDialog, shellHtml } from './admin.js?v=39';
+import { confirmDialog, shellHtml } from './admin.js?v=40';
 import { esc } from './util.js?v=36';
 
 export async function renderAdminSettings(root, navigate) {

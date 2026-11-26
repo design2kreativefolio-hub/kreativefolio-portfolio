@@ -25,6 +25,10 @@ return [
     'GET /settings' => ['SettingsController', 'index'],
     'PUT /settings' => ['SettingsController', 'update'],
 
+    'GET /media' => ['MediaController', 'index'],
+    'POST /media' => ['MediaController', 'store'],
+    'DELETE /media' => ['MediaController', 'destroy'],
+
     'POST /upload/portfolio' => ['UploadController', 'portfolioImage'],
 
     'GET /case-studies' => ['CaseStudyController', 'index'],

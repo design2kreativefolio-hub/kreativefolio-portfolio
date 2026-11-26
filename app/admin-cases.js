@@ -1,5 +1,5 @@
 import { api, clearSession } from './api.js?v=36';
-import { confirmDialog, confirmExit, formSignature, shellHtml } from './admin.js?v=39';
+import { confirmDialog, confirmExit, formSignature, shellHtml } from './admin.js?v=40';
 import { initRichEditors } from './rich.js?v=37';
 import { enhanceSelects } from './select.js?v=36';
 import { absUrl, esc } from './util.js?v=36';

@@ -1,7 +1,8 @@
 import { renderHome, renderItem, renderNotFound } from './public.js?v=40';
 import { renderCases, renderCase } from './cases.js?v=41';
-import { renderAdmin, renderLogin } from './admin.js?v=39';
+import { renderAdmin, renderLogin } from './admin.js?v=40';
 import { renderAdminCases } from './admin-cases.js?v=41';
+import { renderAdminMedia } from './admin-media.js?v=1';
 import { renderAdminUsers } from './admin-users.js?v=39';
 import { renderAdminSettings } from './admin-settings.js?v=37';
 import { absUrl, pagePath, siteRoot } from './util.js?v=36';
@@ -20,6 +21,7 @@ function route() {
   if (path === '/admin' || path === '/admin/portfolio') return { name: 'admin' };
   if (path === '/admin/case-studies') return { name: 'admin-cases' };
   if (path === '/admin/settings') return { name: 'settings' };
+  if (path === '/admin/media') return { name: 'media' };
   if (path === '/admin/users') return { name: 'users' };
   if (path === '/admin/login') return { name: 'login' };
   return { name: 'notfound' };
@@ -56,6 +58,7 @@ async function render() {
   else if (current.name === 'login') teardown = await renderLogin(app, navigate);
   else if (current.name === 'admin-cases') teardown = await renderAdminCases(app, navigate);
   else if (current.name === 'settings') teardown = await renderAdminSettings(app, navigate);
+  else if (current.name === 'media') teardown = await renderAdminMedia(app, navigate);
   else if (current.name === 'users') teardown = await renderAdminUsers(app, navigate);
   else if (current.name === 'admin') teardown = await renderAdmin(app, navigate);
   else teardown = renderNotFound(app);

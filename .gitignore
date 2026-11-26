@@ -27,3 +27,4 @@ node_modules/
 # Local data exports
 case_studies_export.sql
 deploy-update.zip
+reset_admin_password.sql
