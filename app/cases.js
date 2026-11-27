@@ -10,7 +10,7 @@ function groupStudies(sections, items) {
     const entries = items.filter((item) => item.category === section.category);
     entries.forEach((item) => used.add(item.slug));
     return { ...section, items: entries };
-  }).filter((section) => section.items.length);
+  });
 
   const extras = new Map();
   items.forEach((item) => {
@@ -94,9 +94,9 @@ export async function renderCases(root) {
             <h2>${esc(group.title || group.category)}</h2>
             ${group.intro ? `<p>${esc(group.intro)}</p>` : ''}
           </header>
-          <div class="kg-studies__grid" data-count="${group.items.length}">
+          ${group.items.length ? `<div class="kg-studies__grid" data-count="${group.items.length}">
             ${group.items.map(cardHtml).join('')}
-          </div>
+          </div>` : '<p class="kg-studies__soon">Case studies for this section are coming soon.</p>'}
         </section>
       `).join('') : '<p class="kg-studies__empty">Case studies are coming soon.</p>'}
       ${footerHtml()}

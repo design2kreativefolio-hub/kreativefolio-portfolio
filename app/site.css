@@ -1016,3 +1016,4 @@ html:has(.kg-admin-confirm) { font-size: 14px; }
 .kg-media__del{color:#b42318!important}
 .kg-media__empty{grid-column:1/-1;opacity:.7}
 .kg-media__toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1e1851;color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.kg-studies__soon{text-align:center;opacity:.7;margin:8px auto 0;font-size:1rem}
