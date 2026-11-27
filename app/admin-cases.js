@@ -57,7 +57,7 @@ function readForm(formEl, current) {
     title: String(data.get('title') || ''),
     slug: String(data.get('slug') || ''),
     headline: String(data.get('headline') || ''),
-    category: String(data.get('category') || ''),
+    category: String(data.get('category_pick') === '__new__' ? data.get('category_new') || '' : data.get('category_pick') || ''),
     summary: String(data.get('summary') || ''),
     result: String(data.get('result') || ''),
     content: String(data.get('content') || ''),
@@ -201,11 +201,12 @@ function modalHtml(form, sections, mode, saving, uploading, formError) {
               <select name="status">${statusOptions(form.status)}</select>
             </label>
             <label>Section *
-              <input name="category" list="kg-case-cats" required value="${esc(form.category)}" placeholder="SEO & GEO">
-              <datalist id="kg-case-cats">
-                ${categories.map((cat) => `<option value="${esc(cat)}"></option>`).join('')}
-              </datalist>
-              <small>Pick an existing section, or type a new name to create a group.</small>
+              <select name="category_pick" data-cat-pick>
+                ${categories.map((cat) => `<option value="${esc(cat)}"${cat === form.category ? ' selected' : ''}>${esc(cat)}</option>`).join('')}
+                <option value="__new__">+ New section…</option>
+              </select>
+              <input name="category_new" data-cat-new placeholder="New section name" hidden>
+              <small>Choose where this case study appears. Pick “New section” to create a group.</small>
             </label>
             <label>Sort order
               <input name="sort_order" type="number" value="${esc(form.sort_order)}">
@@ -562,6 +563,16 @@ export async function renderAdminCases(root, navigate) {
     if (event.target.matches('[data-layout-radio]')) {
       const formEl = event.target.closest('[data-save]');
       if (formEl) formEl.dataset.layout = event.target.value === 'custom' ? 'custom' : 'standard';
+      return;
+    }
+    if (event.target.matches('[data-cat-pick]')) {
+      const input = event.target.closest('label')?.querySelector('[data-cat-new]');
+      if (input) {
+        const isNew = event.target.value === '__new__';
+        input.hidden = !isNew;
+        input.required = isNew;
+        if (isNew) input.focus();
+      }
       return;
     }
     const status = event.target.closest('[data-status]');

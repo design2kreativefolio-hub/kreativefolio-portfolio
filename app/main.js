@@ -1,7 +1,7 @@
 import { renderHome, renderItem, renderNotFound } from './public.js?v=40';
 import { renderCases, renderCase } from './cases.js?v=41';
 import { renderAdmin, renderLogin } from './admin.js?v=40';
-import { renderAdminCases } from './admin-cases.js?v=41';
+import { renderAdminCases } from './admin-cases.js?v=42';
 import { renderAdminMedia } from './admin-media.js?v=1';
 import { renderAdminUsers } from './admin-users.js?v=39';
 import { renderAdminSettings } from './admin-settings.js?v=37';
