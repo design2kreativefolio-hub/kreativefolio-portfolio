@@ -175,12 +175,8 @@ function ensure_app_schema(PDO $pdo): void
         }
     }
 
-    $count = (int) $pdo->query('SELECT COUNT(*) FROM admins')->fetchColumn();
-    if ($count === 0) {
-        $hash = password_hash('admin123', PASSWORD_DEFAULT);
-        $pdo->prepare('INSERT INTO admins (name, email, password_hash) VALUES (?, ?, ?)')
-            ->execute(['Kreativefolio Admin', 'admin@kreativefolio.com', $hash]);
-    }
+    // No admin is created here. A fresh install gets its first admin (with a random one-time
+    // password) from GET /api/setup, never from a guessable default.
 
     $portfolioCount = (int) $pdo->query('SELECT COUNT(*) FROM portfolio_items')->fetchColumn();
     if ($portfolioCount === 0) {

@@ -1,6 +1,7 @@
 # Secrets / live credentials
 api/config/database.php
 api/config/.env
+api/config/database.local.php
 .env
 .env.*
 !.env.example
