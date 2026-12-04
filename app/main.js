@@ -1,4 +1,4 @@
-import { renderHome, renderItem, renderNotFound } from './public.js?v=40';
+import { renderHome, renderItem, renderNotFound } from './public.js?v=41';
 import { renderCases, renderCase } from './cases.js?v=42';
 import { renderAdmin, renderLogin } from './admin.js?v=40';
 import { renderAdminCases } from './admin-cases.js?v=42';

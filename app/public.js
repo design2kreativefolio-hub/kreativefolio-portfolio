@@ -6,6 +6,8 @@ import { studyLogoHtml } from './study-marks.js?v=2';
 const DEFAULT_TITLE = 'Selected works & brand stories';
 const DEFAULT_TEXT = 'Branding, print, digital, and visual projects for growing businesses.';
 const CASES_TAB = 'Case Studies';
+// Hidden from the public site for now. The projects stay in the database.
+const HIDDEN_CATEGORIES = new Set(['Web', 'Print', 'Photo', 'Corporate Gifting & Custom Uniform']);
 
 export function headerHtml(variant = 'overlay', options = {}) {
   const solid = variant === 'solid';
@@ -78,10 +80,10 @@ function moveInk(root) {
 }
 
 function categoryList(items) {
-  const extras = unique(items.map((item) => item.category)).filter((cat) => cat && !CATEGORIES.includes(cat));
+  const extras = unique(items.map((item) => item.category)).filter((cat) => cat && !CATEGORIES.includes(cat) && !HIDDEN_CATEGORIES.has(cat));
   const last = CATEGORIES[CATEGORIES.length - 1];
-  const main = CATEGORIES.filter((cat) => cat !== last);
-  return ['All', ...main, ...extras, PODCAST_TAB, last, CASES_TAB];
+  const main = CATEGORIES.filter((cat) => cat !== last && !HIDDEN_CATEGORIES.has(cat));
+  return ['All', ...main, ...extras, PODCAST_TAB, ...(HIDDEN_CATEGORIES.has(last) ? [] : [last]), CASES_TAB];
 }
 
 function studyGroups(sections, items) {
@@ -219,7 +221,7 @@ export async function renderHome(root) {
   const settings = settingsRes.settings || {};
   settingsCache = settings;
   const podcasts = loaded.filter((item) => item.category === PODCAST_TAB && youtubeId(item.video_url));
-  items = loaded.filter((item) => item.category !== PODCAST_TAB);
+  items = loaded.filter((item) => item.category !== PODCAST_TAB && !HIDDEN_CATEGORIES.has(item.category));
   setMeta(
     settings['pages.portfolio.title'] || settings['seo.default_title'] || 'Kreativefolio | Portfolio',
     settings['pages.portfolio.description'] || heroText,
@@ -360,7 +362,7 @@ export async function renderHome(root) {
                   <div class="kg-portfolio__lead-copy">
                     <p class="kg-pf-kicker">Selected work</p>
                     <h2>Selected projects</h2>
-                    <p class="kg-portfolio__lead-text">Branding, web, print, social, photography, podcast marketing, corporate gifting and custom uniforms — crafted to feel premium and on-brand.</p>
+                    <p class="kg-portfolio__lead-text">Branding, social, and podcast marketing — crafted to feel premium and on-brand.</p>
                   </div>
                   <div class="kg-portfolio__filters" role="tablist" aria-label="Portfolio filters">
                     ${filters.map((filter) => `
@@ -514,8 +516,8 @@ export async function renderItem(root, slug, { preview = false } = {}) {
     } else {
       item = list.find((entry) => entry.slug === slug) || null;
     }
-    if (!item || item.category === PODCAST_TAB) throw new Error('missing');
-    related = relatedItems(list.filter((entry) => entry.category !== PODCAST_TAB), item);
+    if (!item || item.category === PODCAST_TAB || (!preview && HIDDEN_CATEGORIES.has(item.category))) throw new Error('missing');
+    related = relatedItems(list.filter((entry) => entry.category !== PODCAST_TAB && !HIDDEN_CATEGORIES.has(entry.category)), item);
   } catch {
     root.innerHTML = `
       <div class="kg-site">

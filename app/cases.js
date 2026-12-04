@@ -2,7 +2,7 @@ import { api } from './api.js?v=36';
 import { ensureRichStyles, isHtml, sanitizeHtml } from './rich.js?v=37';
 import { absUrl, esc, setMeta } from './util.js?v=36';
 import { studyLogoHtml } from './study-marks.js?v=2';
-import { bindHeader, footerHtml, headerHtml } from './public.js?v=40';
+import { bindHeader, footerHtml, headerHtml } from './public.js?v=41';
 
 function groupStudies(sections, items) {
   const used = new Set();
